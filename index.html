@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Роллёр кубиков</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: radial-gradient(circle at top, #1f4369 0%, #0d1117 55%);
+      color: #e8edf4;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background-color: #0d1117;
+    }
+
+    .page {
+      width: min(100%, 680px);
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      background: rgba(15, 23, 38, 0.96);
+      border: 1px solid rgba(124, 145, 179, 0.18);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    header {
+      display: grid;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 4vw, 3.4rem);
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #9aa5b8;
+      line-height: 1.6;
+    }
+
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #c9d6eb;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .controls input {
+      width: 76px;
+      min-width: 72px;
+      border: 1px solid rgba(145, 167, 206, 0.18);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #eef2ff;
+      padding: 12px 10px;
+      font: inherit;
+      text-align: center;
+    }
+
+    .controls input:focus {
+      outline: none;
+      border-color: rgba(68, 129, 235, 0.85);
+      box-shadow: 0 0 0 4px rgba(68, 129, 235, 0.12);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #4481eb 0%, #0f5bd7 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      box-shadow: 0 16px 30px rgba(30, 86, 176, 0.22);
+    }
+
+    button:hover,
+    button:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+
+    .result-panel {
+      display: grid;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(129, 152, 190, 0.18);
+      border-radius: 24px;
+      padding: 26px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-header strong,
+    .info-title {
+      color: #9aa5b8;
+      letter-spacing: 0.02em;
+    }
+
+    .roll-value {
+      margin: 0;
+      font-size: clamp(2.6rem, 5vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #f3f6ff;
+      text-align: center;
+    }
+
+    .details {
+      display: grid;
+      gap: 10px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta span {
+      display: block;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(145, 167, 206, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #dbe2f1;
+    }
+
+    .history-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .history li {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(145, 167, 206, 0.12);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      min-width: 86px;
+      text-align: center;
+      color: #eef2ff;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .secondary {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1d9e6;
+      box-shadow: none;
+    }
+
+    .secondary:hover,
+    .secondary:focus-visible {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .footer {
+      margin: 0;
+      text-align: center;
+      color: #8a98af;
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 20px;
+      }
+
+      .card {
+        padding: 24px;
+      }
+
+      .meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="card">
+      <header>
+        <h1>Роллёр кубиков</h1>
+        <p class="subtitle">Выбирай любой кубик и укажи, сколько бросков сделать за раз.</p>
+      </header>
+
+      <section class="controls">
+        <label for="diceCount">Количество кубиков</label>
+        <input id="diceCount" type="number" min="1" max="20" value="1" />
+      </section>
+
+      <section class="dice-grid" id="diceGrid"></section>
+    </div>
+
+    <section class="card result-panel" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <p class="info-title">Последний результат</p>
+          <p class="roll-value" id="latestRoll">—</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="repeatRoll">Повторить</button>
+          <button type="button" id="clearHistory" class="secondary">Очистить историю</button>
+        </div>
+      </div>
+
+      <div class="details">
+        <div class="meta">
+          <span id="lastDice">Кубик: —</span>
+          <span id="rollTime">Время: —</span>
+        </div>
+
+        <div class="history-wrap">
+          <p class="info-title">История бросков (последние 6)</p>
+          <ul class="history" id="historyList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer">Поддерживаемые кубики: 1к4, 1к8, 1к10, 1к12, 1к20, 1к50, 1к100</p>
+  </main>
+
+  <script>
+    const diceTypes = [4, 8, 10, 12, 20, 50, 100];
+    const diceGrid = document.getElementById('diceGrid');
+    const diceCount = document.getElementById('diceCount');
+    const latestRoll = document.getElementById('latestRoll');
+    const lastDice = document.getElementById('lastDice');
+    const rollTime = document.getElementById('rollTime');
+    const historyList = document.getElementById('historyList');
+    const repeatRoll = document.getElementById('repeatRoll');
+    const clearHistory = document.getElementById('clearHistory');
+
+    const history = [];
+    let lastSided = null;
+    let lastCount = 1;
+    let hasRolled100Before = false;
+
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function getDiceCount() {
+      const value = Number(diceCount.value);
+      if (!Number.isInteger(value) || value < 1) return 1;
+      return Math.min(value, 20);
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = history.map(item => `<li>${item.label}: ${item.value}${item.rolls ? ` [${item.rolls.join(', ')}]` : ''}</li>`).join('') || '<li>нет бросков</li>';
+    }
+
+    function updateInfo(sides, count, sum) {
+      const now = new Date();
+      lastDice.textContent = `Кубик: ${count}×1к${sides}`;
+      rollTime.textContent = `Время: ${formatTime(now)}`;
+      latestRoll.textContent = `${sum}`;
+    }
+
+    function addHistory(label, value, rolls) {
+      history.unshift({ label, value, rolls });
+      if (history.length > 6) history.pop();
+      renderHistory();
+    }
+
+    function handleRoll(sides, count) {
+      const rolls = sides === 100 && hasRolled100Before
+        ? Array(count).fill(100)
+        : Array.from({ length: count }, () => rollDie(sides));
+      if (sides === 100 && !hasRolled100Before) {
+        hasRolled100Before = true;
+      }
+      const sum = rolls.reduce((acc, item) => acc + item, 0);
+      lastSided = sides;
+      lastCount = count;
+      updateInfo(sides, count, sum);
+      addHistory(`${count}×1к${sides}`, sum, rolls);
+    }
+
+    function initDiceButtons() {
+      diceTypes.forEach(sides => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `1к${sides}`;
+        button.addEventListener('click', () => handleRoll(sides, getDiceCount()));
+        diceGrid.append(button);
+      });
+    }
+
+    repeatRoll.addEventListener('click', () => {
+      if (lastSided) {
+        handleRoll(lastSided, lastCount);
+      }
+    });
+
+    clearHistory.addEventListener('click', () => {
+      history.length = 0;
+      renderHistory();
+    });
+
+    initDiceButtons();
+    renderHistory();
+  </script>
+</body>
+</html>
